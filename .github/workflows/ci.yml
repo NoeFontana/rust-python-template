@@ -4,155 +4,205 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ["[0-9]*"]
+    tags: ["v*"]
 
 permissions:
   contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint-rust:
     name: lint-rust
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
         with:
-          components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+          rust-components: rustfmt, clippy
+          uv: "false"
+          cache-key: lint-rust
       - name: cargo fmt --check
         run: cargo fmt --all -- --check
       - name: cargo clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: cargo-deny
-        uses: EmbarkStudios/cargo-deny-action@v2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
         with:
           command: check
 
   test-rust:
     name: test-rust
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
         with:
-          tool: cargo-nextest
-      - name: cargo nextest
-        run: cargo nextest run --workspace --exclude rust-python-template-ffi
-      - name: cargo test --doc
-        run: cargo test --doc --workspace --exclude rust-python-template-ffi
+          uv: "false"
+          cache-key: test-rust
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: just,cargo-nextest
+      - name: cargo nextest + doctests
+        run: just test-rust
+
+  msrv:
+    name: msrv
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Read MSRV from Cargo.toml
+        id: msrv
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)
+          echo "msrv=${msrv}" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ steps.msrv.outputs.msrv }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: msrv-${{ steps.msrv.outputs.msrv }}
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: just
+      - name: Check MSRV build
+        run: just msrv
 
   docs-rust:
     name: docs-rust
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          uv: "false"
+          cache-key: docs-rust
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
+        with:
+          tool: just
       - name: cargo doc
-        env:
-          RUSTDOCFLAGS: "-D warnings --cfg docsrs"
-        run: cargo doc --workspace --exclude rust-python-template-ffi --no-deps --all-features
+        run: just doc-rust
 
   build-wheel:
     name: build-wheel
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
         with:
           python-version: "3.10"
-      - uses: astral-sh/setup-uv@v7
+          cache-key: build-wheel
       - name: maturin build
-        run: uv run --with maturin maturin build --out dist
-      - uses: actions/upload-artifact@v7
+        run: |
+          uv sync --locked --group dev --no-install-project
+          uv run --no-sync maturin build --profile pyext --out dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wheel
           path: dist/*.whl
+          retention-days: 1
           if-no-files-found: error
 
   lint-py:
     name: lint-py
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
         with:
+          rust: "false"
           python-version: "3.10"
-      - uses: astral-sh/setup-uv@v7
-      - name: uv sync (dev deps only, skip building the project)
+      - name: uv sync (test deps only, skip building the project)
         run: uv sync --locked --group test --no-install-project
       - name: ruff check
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
       - name: ruff format --check
-        run: uv run ruff format --check .
+        run: uv run --no-sync ruff format --check .
       - name: pyright
-        run: uv run pyright
+        run: uv run --no-sync pyright
 
   test-py:
     name: test-py
     needs: build-wheel
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.14"]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
         with:
+          rust: "false"
           python-version: ${{ matrix.python-version }}
-      - uses: astral-sh/setup-uv@v7
-      - uses: actions/download-artifact@v8
+      - name: sync test deps (no rust build)
+        run: uv sync --locked --group test --no-install-project --python "${{ matrix.python-version }}"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: wheel
           path: dist
-      - name: install wheel into a fresh venv
-        run: |
-          uv venv --python "${{ matrix.python-version }}"
-          uv pip install dist/*.whl pytest
-      # Invoke the venv's interpreter directly rather than via `uv run`.
-      # `uv run` discovers the project and re-syncs its environment, which
-      # recreates the venv at the project's own Python version and rebuilds
-      # the package from source -- defeating the point of this job, which is
-      # to exercise the built wheel on each supported interpreter.
+      - name: install built wheel
+        run: uv pip install --python "${{ matrix.python-version }}" dist/*.whl
       - name: pytest
-        run: .venv/bin/python -m pytest tests/python -m "not slow"
+        run: uv run --no-sync --python "${{ matrix.python-version }}" pytest tests/python -m "not slow"
+      - name: pyright --verifytypes
+        if: matrix.python-version == '3.14'
+        run: uv run --no-sync --python "${{ matrix.python-version }}" pyright --verifytypes rust_python_template --ignoreexternal
 
   spelling:
     name: spelling
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-      - uses: taiki-e/install-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-toolchain
         with:
-          tool: just
+          rust: "false"
+          python-version: "3.10"
       # Run in CI rather than only in pre-commit, so it also gates PRs from
-      # forks, which do not run the contributor's local hooks. Same recipe,
-      # same config.
+      # forks, which do not run the contributor's local hooks.
       - name: codespell
-        run: just spell
+        run: |
+          uv sync --locked --group test --no-install-project
+          uv run --no-sync codespell
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Download actionlint
+        id: get_actionlint
+        shell: bash
+        run: bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/393031adb9afb225ee52ae2ccd7a5af5525e03e8/scripts/download-actionlint.bash) 1.7.11
+      - name: Check workflow files
+        shell: bash
+        run: ${{ steps.get_actionlint.outputs.executable }} -color
 
   build-docs:
     name: build-docs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-        with:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
           # git-revision-date-localized needs history to date the pages.
+        with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v7
-      - uses: taiki-e/install-action@v2
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          python-version: "3.10"
+          cache-key: build-docs
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
           tool: just
       - name: uv sync
@@ -162,7 +212,7 @@ jobs:
       # and the wrapper re-exports from the compiled `._core`. Both the docs
       # build and the docs tests therefore need a built extension module.
       - name: build the extension module
-        run: uv run maturin develop
+        run: uv run --no-sync maturin develop --profile pyext
 
       # The generated reference pages are committed. Regenerate them and fail
       # if the result differs from what the PR carries.
@@ -177,12 +227,6 @@ jobs:
       # This is the internal-link gate: validation.links.unrecognized_links is
       # set to warn, and --strict turns warnings into errors, so a broken link
       # on any published page fails here.
-      #
-      # There is deliberately no link checker on this path. It would only add
-      # coverage of docs/adr/, docs/engineering/ and the root Markdown files,
-      # which mkdocs does not build -- low-severity links, not worth a
-      # third-party action on the job that gates every merge. link-check.yml
-      # covers those, plus external URLs, on a weekly schedule.
       - name: mkdocs build --strict
         run: just docs-build
 
@@ -192,23 +236,28 @@ jobs:
   deploy-docs:
     name: deploy-docs
     needs: build-docs
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: docs-deploy-gh-pages
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v7
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          python-version: "3.10"
+          cache-key: deploy-docs
 
       - name: uv sync
         run: uv sync --locked --all-groups
 
       - name: build the extension module
-        run: uv run maturin develop
+        run: uv run --no-sync maturin develop --profile pyext
 
       - name: configure git identity
         run: |
@@ -233,9 +282,38 @@ jobs:
       # A release tag publishes <major>.<minor> plus the `stable` alias, so
       # patch releases overwrite within their minor (ADR-0003 §"Versioning").
       - name: deploy release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          version="${GITHUB_REF_NAME}"
+          version="${GITHUB_REF_NAME#v}"
           minor="${version%.*}"
           uv run mike deploy --push --update-aliases "$minor" stable
           uv run mike set-default --push stable
+
+  ci-complete:
+    name: CI complete
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - lint-rust
+      - test-rust
+      - msrv
+      - docs-rust
+      - build-wheel
+      - lint-py
+      - test-py
+      - spelling
+      - actionlint
+      - build-docs
+    steps:
+      - name: Verify no job failed
+        env:
+          NEEDS_RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "needs results: $NEEDS_RESULTS"
+          for r in $NEEDS_RESULTS; do
+            case "$r" in
+              success|skipped) ;;
+              *) echo "::error::a required job reported '$r'"; exit 1 ;;
+            esac
+          done

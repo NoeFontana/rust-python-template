@@ -2,13 +2,7 @@ name: Link check
 
 # External links are checked on a schedule rather than per-PR: they break for
 # reasons unrelated to the change under review, and a flaky merge gate teaches
-# contributors to ignore red. A failure here opens an issue instead.
-#
-# This checks the Markdown sources rather than the built site, matching the
-# per-PR check in ci.yml. Building the site is unnecessary here: every external
-# link a reader can follow is written in a source file, and the built site adds
-# root-relative asset links that only resolve once served. It also means this
-# job needs neither the Rust toolchain nor a built extension module.
+# contributors to ignore red.
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -17,20 +11,20 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   links:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # A failure fails the run and writes the report to the job summary. An
-      # earlier version opened an issue instead, which needed another action
-      # and `issues: write` -- and silently did nothing on a repository with
-      # issues disabled, which is the default for repositories seeded from
-      # this template.
       - name: check all links, including external
         id: lychee
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2
         with:
           args: >-
             --exclude-all-private --no-progress

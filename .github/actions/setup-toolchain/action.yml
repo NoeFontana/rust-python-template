@@ -1,0 +1,64 @@
+name: Setup toolchain
+description: Set up Python, uv, Rust, and rust-cache with SHA-pinned actions.
+
+inputs:
+  rust:
+    description: Whether to set up the Rust toolchain from rust-toolchain.toml
+    required: false
+    default: "true"
+  rust-components:
+    description: Comma-separated Rust components (e.g. "rustfmt, clippy")
+    required: false
+    default: ""
+  rust-targets:
+    description: Comma-separated extra Rust targets
+    required: false
+    default: ""
+  rust-cache:
+    description: Whether to restore/save Swatinem/rust-cache
+    required: false
+    default: "true"
+  cache-key:
+    description: Optional key suffix for Swatinem/rust-cache
+    required: false
+    default: ""
+  uv:
+    description: Whether to install uv
+    required: false
+    default: "true"
+  python-version:
+    description: Optional Python version to set up via actions/setup-python
+    required: false
+    default: ""
+  uv-cache:
+    description: Whether to enable uv caching
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      if: inputs.python-version != ''
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Set up uv
+      if: inputs.uv == 'true'
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      with:
+        enable-cache: ${{ inputs.uv-cache }}
+
+    - name: Set up Rust toolchain
+      if: inputs.rust == 'true'
+      uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      with:
+        components: ${{ inputs.rust-components }}
+        targets: ${{ inputs.rust-targets }}
+
+    - name: Rust cache
+      if: inputs.rust == 'true' && inputs.rust-cache == 'true'
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      with:
+        key: ${{ inputs.cache-key }}
