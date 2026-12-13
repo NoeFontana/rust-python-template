@@ -1,16 +1,20 @@
 # The single task surface for rust-python-template. CI mirrors these recipes 1:1.
 
+set shell := ["bash", "-cu"]
+set dotenv-load
+
 default:
     @just --list
 
-# Sync the Python venv and build the FFI extension in release mode.
+# Sync the Python venv, pin PYO3_PYTHON, and build the editable FFI extension.
 bootstrap:
     uv sync --all-groups
-    uv run maturin develop --release
+    ./tools/dev/pin-python.sh
+    uv run maturin develop --profile pyext
 
-# Rebuild the FFI extension in debug mode for fast iteration.
+# Rebuild the FFI extension using the fast incremental pyext profile.
 develop:
-    uv run maturin develop
+    uv run maturin develop --profile pyext
 
 # Build a release wheel into target/wheels/.
 build:
@@ -20,9 +24,21 @@ build:
 test: test-rust test-py
 
 test-rust:
-    cargo nextest run --workspace --exclude rust-python-template-ffi
+    #!/usr/bin/env bash
+    set -euo pipefail
+    profile_args=()
+    if [[ "${CI:-}" == "true" ]]; then
+        profile_args=(--profile ci)
+    fi
+    cargo nextest run "${profile_args[@]}" --workspace --exclude rust-python-template-ffi
+    cargo test --doc --workspace --exclude rust-python-template-ffi
 
 test-py:
+    uv run pytest -m "not slow"
+    uv run pyright --verifytypes rust_python_template --ignoreexternal
+
+# Run the full Python suite including slow-marked tests.
+test-py-all:
     uv run pytest
 
 # Lint everything (Rust + Python). Pure checks; does not mutate files.
@@ -39,7 +55,7 @@ lint-py:
 
 # Check spelling. Configured by [tool.codespell] in pyproject.toml.
 spell:
-    uv run --with codespell codespell
+    uv run --group test codespell
 
 # Format everything (Rust + Python) and auto-fix safe lint issues.
 fmt:
@@ -57,6 +73,25 @@ docs-test:
 
 # The default gate: lint, tests, and documentation examples.
 check: lint test docs-test
+
+# Build Rust API documentation with warnings denied.
+doc-rust:
+    RUSTDOCFLAGS="-D warnings --cfg docsrs" cargo doc --workspace --exclude rust-python-template-ffi --no-deps --all-features
+
+# Check compilation against the workspace MSRV declared in Cargo.toml.
+msrv:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    want=$(sed -n 's/^rust-version = "\([^"]*\)"/\1/p' Cargo.toml | head -n1)
+    if [[ -z "$want" ]]; then
+        echo "error: rust-version not found in Cargo.toml" >&2
+        exit 1
+    fi
+    if ! rustup toolchain list | grep -qE "^${want}(-| )"; then
+        echo "error: Rust $want toolchain is not installed (rustup toolchain install $want)" >&2
+        exit 1
+    fi
+    cargo +"$want" build --workspace --lib --bins --locked
 
 # Serve the documentation locally with auto-reload.
 docs:
