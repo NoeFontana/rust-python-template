@@ -1,6 +1,7 @@
 # AGENTS.md
 
-Instructions for coding agents working in this repository. Humans should read
+Instructions for coding agents working in this repository (`CLAUDE.md` and
+`GEMINI.md` import this file via `@AGENTS.md`). Humans should read
 `docs/contributing.md` instead — this file is the machine-facing subset.
 
 ## Read before you change anything
@@ -74,10 +75,12 @@ tools/docs/                      generators for the generated reference pages
 - `-core` has zero Python dependencies. It must compile and test without
   libpython.
 - `-ffi` does conversion only. Business logic must live in `-core`.
-- Stable Rust only. Channel is pinned by `rust-toolchain.toml`.
+- Stable Rust only. Edition `2024`, resolver `3`, MSRV `1.85` (channel pinned
+  by `rust-toolchain.toml`, `rust-version` declared in `Cargo.toml`).
 - The workspace `[lints]` table denies `unwrap_used`, `expect_used`,
-  `panic`, `todo`, `unimplemented`, `dbg_macro`. If you reach for any of
-  these, you are signaling that a real error type is missing.
+  `panic`, `todo`, `unimplemented`, `dbg_macro`, and
+  `undocumented_unsafe_blocks`. If you reach for panics or unwraps, you are
+  signaling that a real error type is missing.
 
 ## Commands
 
@@ -86,15 +89,19 @@ gate and the CI gate cannot drift apart.
 
 | Recipe | What it does |
 | --- | --- |
-| `just bootstrap` | `uv sync --all-groups` + `uv run maturin develop --release`. Run once after clone. |
-| `just develop` | Rebuild the FFI extension in debug mode (fast iteration). |
+| `just bootstrap` | `uv sync --all-groups`, `./tools/dev/pin-python.sh` (`PYO3_PYTHON`), `maturin develop --profile pyext`. |
+| `just develop` | Rebuild the FFI extension using the incremental `pyext` profile. |
 | `just build` | Build a release wheel into `target/wheels/`. |
-| `just test` | Full suite: `cargo nextest run --workspace` then `pytest`. |
-| `just test-rust` | Rust tests only. |
-| `just test-py` | Python tests only. |
+| `just test` | Full suite: `cargo nextest run` + doctests, then `pytest -m "not slow"` + `pyright --verifytypes`. |
+| `just test-rust` | Rust nextest (`--profile ci` when `CI=true`) + doctests. |
+| `just test-py` | Fast Python tests (`-m "not slow"`) + `pyright --verifytypes`. |
+| `just test-py-all` | Full Python suite including `slow`-marked tests. |
 | `just lint` | `cargo fmt --check`, `clippy -D warnings`, `ruff check`, `ruff format --check`, `pyright`. |
+| `just spell` | Check spelling via locked `codespell`. |
 | `just fmt` | Auto-fix: `cargo fmt`, `ruff format`, `ruff check --fix`. |
 | `just check` | The default gate: `lint`, `test`, `docs-test`. |
+| `just doc-rust` | Build `-core` rustdoc with `-D warnings --cfg docsrs`. |
+| `just msrv` | Check compilation against workspace `rust-version` (`1.85`). |
 | `just docs` | Serve the documentation site locally. |
 | `just docs-test` | Every fenced Python block in `docs/` + wrapper doctests. |
 | `just docs-build` | `mkdocs build --strict`. |
@@ -141,8 +148,11 @@ promised features. Adopting one needs its own ADR.
 
 ```bash
 just check        # lint, tests, and documentation examples
+just spell        # codespell
 just docs-index   # regenerate the generated reference pages
 just docs-build   # mkdocs build --strict
+just doc-rust     # rustdoc -D warnings
+just msrv         # MSRV build check
 just audit        # cargo-deny
 ```
 
