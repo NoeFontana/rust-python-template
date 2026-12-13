@@ -3,13 +3,14 @@
 #
 # Prompts for the project name (hyphenated, Rust crate convention), author,
 # email, and GitHub owner. Renames the crates, the Python package, and the
-# metadata across files. Runs `uv sync`, creates the initial commit, then
-# self-deletes.
+# metadata across files. Refreshes lockfiles, self-deletes, and creates the
+# initial commit.
 
 set -euo pipefail
 
 TEMPLATE_PROJECT_NAME="rust-python-template"
 TEMPLATE_PACKAGE_NAME="rust_python_template"
+TEMPLATE_PROJECT_TITLE="Rust Python Template"
 TEMPLATE_AUTHOR_NAME="Noé Fontana"
 TEMPLATE_AUTHOR_EMAIL="noe.fontana.pro@gmail.com"
 TEMPLATE_GITHUB_OWNER="NoeFontana"
@@ -25,6 +26,8 @@ default_package=$(echo "${project_name}" | tr '-' '_')
 read -rp "Python package name (snake_case) [${default_package}]: " project_package
 project_package=${project_package:-${default_package}}
 
+project_title=$(echo "${project_name}" | tr '-' ' ' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2)}1')
+
 read -rp "Author name [${TEMPLATE_AUTHOR_NAME}]: " author_name
 author_name=${author_name:-${TEMPLATE_AUTHOR_NAME}}
 
@@ -38,6 +41,7 @@ cat <<EOF
 
 Bootstrapping with:
   project name:    ${project_name}
+  project title:   ${project_title}
   python package:  ${project_package}
   author:          ${author_name} <${author_email}>
   github owner:    ${github_owner}
@@ -73,10 +77,10 @@ fi
 replace_in_files() {
     local search=$1
     local replace=$2
+    local escaped_search escaped_replace files
     # Skip .git, target, .venv, node_modules, this script, uv.lock, and the
     # binary lock files. Use grep -l to limit sed to files actually containing
     # the search string, which keeps the run fast and avoids touching binaries.
-    local files
     files=$(grep -rlF "${search}" . \
         --exclude-dir=.git \
         --exclude-dir=target \
@@ -91,10 +95,12 @@ replace_in_files() {
     if [[ -z "${files}" ]]; then
         return 0
     fi
+    escaped_search=$(printf '%s\n' "${search}" | sed -e 's/\\/\\\\/g' -e 's/[.[\*^$|]/\\&/g')
+    escaped_replace=$(printf '%s\n' "${replace}" | sed -e 's/[&|\\]/\\&/g')
     if [[ "${OSTYPE:-}" == "darwin"* ]]; then
-        echo "${files}" | xargs sed -i '' "s|${search}|${replace}|g"
+        echo "${files}" | xargs sed -i '' "s|${escaped_search}|${escaped_replace}|g"
     else
-        echo "${files}" | xargs sed -i "s|${search}|${replace}|g"
+        echo "${files}" | xargs sed -i "s|${escaped_search}|${escaped_replace}|g"
     fi
 }
 
@@ -108,6 +114,10 @@ if [[ "${project_name}" != "${TEMPLATE_PROJECT_NAME}" ]]; then
     replace_in_files "${TEMPLATE_PROJECT_NAME}" "${project_name}"
 fi
 
+if [[ "${project_title}" != "${TEMPLATE_PROJECT_TITLE}" ]]; then
+    replace_in_files "${TEMPLATE_PROJECT_TITLE}" "${project_title}"
+fi
+
 if [[ "${github_owner}" != "${TEMPLATE_GITHUB_OWNER}" ]]; then
     replace_in_files "${TEMPLATE_GITHUB_OWNER}" "${github_owner}"
 fi
@@ -118,15 +128,33 @@ fi
 
 if [[ "${author_name}" != "${TEMPLATE_AUTHOR_NAME}" ]]; then
     replace_in_files "${TEMPLATE_AUTHOR_NAME}" "${author_name}"
+    if [[ -f ".codespellignore" ]]; then
+        if [[ "${OSTYPE:-}" == "darwin"* ]]; then
+            sed -i '' '/^noe$/d' .codespellignore
+        else
+            sed -i '/^noe$/d' .codespellignore
+        fi
+    fi
 fi
 
-# --- Sync the venv ---
+# --- Refresh lockfiles, format renamed imports, and sync the venv ---
+if command -v cargo >/dev/null 2>&1; then
+    echo "Updating Cargo.lock and formatting Rust..."
+    cargo update --workspace >/dev/null 2>&1 || true
+    cargo fmt --all >/dev/null 2>&1 || true
+fi
+
 if command -v uv >/dev/null 2>&1; then
-    echo "Running uv sync..."
-    uv sync
+    echo "Running uv sync --all-groups..."
+    uv sync --all-groups
+    uv run --no-sync ruff format . >/dev/null 2>&1 || true
 else
     echo "Warning: 'uv' not found on PATH; skipping 'uv sync'. Install uv from https://docs.astral.sh/uv/ and run 'just bootstrap'."
 fi
+
+# --- Self-delete before committing so the initial tree is clean ---
+echo "Removing bootstrap script."
+rm -- "$0"
 
 # --- Create the initial commit ---
 if [[ -d ".git" ]]; then
@@ -138,15 +166,11 @@ else
     echo "Warning: not a git repository; skipping initial commit."
 fi
 
-# --- Self-delete ---
-echo "Removing bootstrap script."
-rm -- "$0"
-
 cat <<EOF
 
 Done. Next steps:
   1. Review the diff: git log -1 --stat
-  2. Run the test suite: just bootstrap && just test
+  2. Run the test suite: just bootstrap && just check
   3. Push to your remote: git remote add origin git@github.com:${github_owner}/${project_name}.git && git push -u origin main
 
 EOF
