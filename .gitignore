@@ -75,7 +75,8 @@ docs/_build/
 .pybuilder/
 
 # Rust
-/target/
+/target*/
+/.cargo/
 **/*.rs.bk
 .maturin/
 
@@ -197,3 +198,7 @@ logs/
 
 # Cache directories
 .cache/
+
+# Agent local state
+.claude/worktrees/
+.claude/settings.local.json
