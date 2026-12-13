@@ -15,8 +15,6 @@ keywords = ["template", "rust", "python", "pyo3", "maturin"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -43,6 +41,7 @@ test = [
     "ruff>=0.16.0",
     "pyright>=1.1.411",
     "pre-commit>=4.6.1",
+    "codespell>=2.4.0",
 ]
 
 docs = [
@@ -60,12 +59,25 @@ docs = [
 manifest-path = "crates/rust-python-template-ffi/Cargo.toml"
 module-name = "rust_python_template._core"
 python-source = "python"
-features = ["pyo3/extension-module"]
+features = ["extension-module"]
 strip = true
 include = [
     { path = "LICENSE-MIT", format = "sdist" },
     { path = "LICENSE-APACHE", format = "sdist" },
 ]
+
+[tool.uv]
+# Rebuild the editable extension whenever Rust sources or manifests change so
+# `uv run` never tests a stale compiled `_core` module.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "Cargo.lock" },
+    { file = "crates/*/Cargo.toml" },
+    { file = "crates/rust-python-template-core/src/**/*.rs" },
+    { file = "crates/rust-python-template-ffi/src/**/*.rs" },
+]
+config-settings-package = { "rust-python-template" = { build-args = "--profile=pyext" } }
 
 # Single source of truth for spelling: pre-commit, CI, and `just spell` all
 # read this, so they cannot disagree.
@@ -91,6 +103,10 @@ select = [
     "SIM", # flake8-simplify
     "S",   # flake8-bandit
     "D",   # pydocstyle — gate 1 of ADR-0003
+    "N",   # pep8-naming
+    "PT",  # flake8-pytest-style
+    "PYI", # flake8-pyi
+    "RUF", # Ruff-specific rules
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -103,7 +119,7 @@ skip-magic-trailing-comma = false
 line-ending = "auto"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*" = ["S101", "ARG", "D"]
+"tests/**/*" = ["S101", "D"]
 # Type stubs carry signatures, not prose; the docstrings live on the wrapper.
 "*.pyi" = ["D"]
 
@@ -112,10 +128,11 @@ include = ["python", "tests/python"]
 exclude = ["**/__pycache__", ".venv", "build", "dist", "target"]
 extraPaths = ["python"]
 pythonVersion = "3.10"
-pythonPlatform = "Linux"
 typeCheckingMode = "standard"
-reportMissingImports = true
+strict = ["python/rust_python_template"]
+reportMissingImports = "error"
 reportMissingTypeStubs = false
+reportUnnecessaryTypeIgnoreComment = "warning"
 
 [tool.pytest.ini_options]
 minversion = "9.0"

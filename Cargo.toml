@@ -1,5 +1,5 @@
 [workspace]
-resolver = "2"
+resolver = "3"
 members = [
     "crates/rust-python-template-core",
     "crates/rust-python-template-ffi",
@@ -7,8 +7,8 @@ members = [
 
 [workspace.package]
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.83"
+edition = "2024"
+rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NoeFontana/rust-python-template"
 homepage = "https://github.com/NoeFontana/rust-python-template"
@@ -23,6 +23,7 @@ panic = "deny"
 todo = "deny"
 unimplemented = "deny"
 dbg_macro = "deny"
+undocumented_unsafe_blocks = "deny"
 print_stdout = "warn"
 print_stderr = "warn"
 needless_pass_by_value = "warn"
@@ -37,18 +38,32 @@ unused_must_use = "deny"
 rust-python-template-core = { path = "crates/rust-python-template-core" }
 thiserror = "2"
 pyo3 = { version = "0.29", default-features = false, features = ["macros", "abi3-py310"] }
-numpy = "0.29"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 
 [profile.release]
 lto = "thin"
 codegen-units = 1
-debug = "line-tables-only"
 strip = "debuginfo"
 
 [profile.dev]
 opt-level = 0
+debug = "line-tables-only"
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev.build-override]
+opt-level = 0
+
+[profile.test]
+inherits = "dev"
+
+[profile.pyext]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
 
 [profile.bench]
 lto = "thin"

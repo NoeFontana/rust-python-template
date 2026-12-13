@@ -15,6 +15,9 @@ genuinely needs them:
   cargo-dist-generated `release.yml`. Earns its keep only when there is a
   file-in/file-out batch operation for non-Python users. Per ADR-0003, its
   reference page is generated from the parser definition, never hand-written.
+- **NumPy / array interop** — add `numpy` (`rust-numpy`) in `-ffi` when passing
+  zero-copy NumPy arrays across the FFI boundary. Kept out of the starter
+  template so projects without array dependencies stay lean and fast to compile.
 - **Fuzzing** — `tools/fuzz/` with detached `[workspace]`, cargo-fuzz, and a
   slow-tier workflow.
 - **Benchmarks** — `bench/` with its own uv env, `divan` or `criterion`, and
