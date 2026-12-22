@@ -48,8 +48,8 @@ tools/docs/                        generators for committed reference pages
   `expect_used`, `panic`, `todo`, `unimplemented`, `dbg_macro`, and warn on
   `missing_docs` and `unreachable_pub`. Use `thiserror` in `-core` and map
   to `PyErr` in `-ffi`.
-- **Python packaging:** PyO3 with `abi3-py310` (one wheel for Python
-  3.10–3.14). Strict Pyright on `python/rust_python_template`; keep
+- **Python packaging:** PyO3 with `abi3-py311` (one wheel for Python
+  3.11–3.14). Strict Pyright on `python/rust_python_template`; keep
   `_core.pyi` free of docstrings (`PYI021`/`PYI048`).
 - **Docs (ADR-0003):** Diátaxis quadrants only (`tutorials/`, `how-to/`,
   `reference/`, `explanation/`). Two reference surfaces: rustdoc/docs.rs for

@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-toolchain
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           cache-key: build-wheel
       - name: maturin build
         run: |
@@ -119,7 +119,7 @@ jobs:
       - uses: ./.github/actions/setup-toolchain
         with:
           rust: "false"
-          python-version: "3.10"
+          python-version: "3.11"
       - name: uv sync (test deps only, skip building the project)
         run: uv sync --locked --group test --no-install-project
       - name: ruff check
@@ -137,7 +137,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.11", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-toolchain
@@ -167,7 +167,7 @@ jobs:
       - uses: ./.github/actions/setup-toolchain
         with:
           rust: "false"
-          python-version: "3.10"
+          python-version: "3.11"
       # Run in CI rather than only in pre-commit, so it also gates PRs from
       # forks, which do not run the contributor's local hooks.
       - name: codespell
@@ -200,7 +200,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-toolchain
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           cache-key: build-docs
       - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2
         with:
@@ -250,7 +250,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-toolchain
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           cache-key: deploy-docs
 
       - name: uv sync

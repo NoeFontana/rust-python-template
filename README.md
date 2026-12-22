@@ -1,7 +1,7 @@
 # rust-python-template
 
 Rust-core + PyO3 + Python-wrapper monorepo template. `maturin` + `uv` build,
-`just` task surface, abi3 wheels (one per OS/arch covers Python 3.10–3.14),
+`just` task surface, abi3 wheels (one per OS/arch covers Python 3.11–3.14),
 dual MIT / Apache-2.0.
 
 ## Setup

@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Require Python 3.11 or later; wheels are built as `abi3-py311` (ADR-0004).
+
 - Decision records moved from `docs/decisions/` to `docs/adr/` and adopted the
   MADR format, matching the sibling `python-template` (ADR-0002).
 - Agent guidance moved from `CLAUDE.md` to `AGENTS.md`; `CLAUDE.md` now defers
