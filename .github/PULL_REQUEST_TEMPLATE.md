@@ -1,10 +1,42 @@
-## Summary
+<!-- Write for a reader who did not follow the work and must be able to judge it: about 300-500
+     words outside <details>, plain words, every project term and symbol defined where it first
+     appears. Describe the final state: rewrite, never append a phase. Failed attempts that matter
+     to the decision go in the ADR.
 
-<!-- Describe what this change does and why. -->
+     Maths: GitHub breaks backslash-semicolon, -comma, -exclamation and double backslashes inside
+     dollar signs; use a ```math fence for those.
 
-## Checklist
+     Title: Conventional Commits, saying what changes in plain words.
 
-- [ ] `just check` passes locally
-- [ ] `just docs-build` and `just docs-index` leave no unexpected diff
-- [ ] `just audit` passes
-- [ ] If changing public API, crate boundaries, build config, or release process, an ADR under `docs/adr/` is included
+     Before merging:
+     - `just check`, `just spell`, `just docs-index`, `just docs-build`, `just doc-rust`,
+       `just msrv` and `just audit` pass, and `git diff --exit-code -- docs/reference/` is clean.
+     - A change to public API, crate boundaries, build config or the release process includes an
+       ADR under docs/adr/. -->
+
+## What
+
+<!-- The change, with any key equations or signatures: the old one, the new one, each symbol
+     defined. Then what users will notice. -->
+
+## Why
+
+<!-- The problem as a user meets it, then its cause. -->
+
+## How it was tested
+
+<!-- One sentence: what was compared with what, and on which inputs. Then the table, then what
+     failed or is not covered. -->
+
+| Question | Test | Pass condition | Result |
+|---|---|---|---|
+
+## Checks
+
+<!-- One line: which checks ran and their outcome. Then the per-recipe results. -->
+
+<details><summary>Check results</summary>
+
+</details>
+
+ADR: <!-- ADR-NNNN, or "none" -->
