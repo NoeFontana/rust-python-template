@@ -11,3 +11,4 @@ records themselves are not published here; this index lists them.
 | 0001 | ~~Record architectural decisions in `docs/decisions/`~~ | `superseded by ADR-0002` | 2026-01-01 |
 | 0002 | Adopt the MADR format and the shared `docs/adr/` path | `accepted` | 2026-08-02 |
 | 0003 | Documentation framework — Diátaxis on `mkdocs-material`, code-tested, gated in CI | `accepted` | 2026-08-02 |
+| 0004 | Require Python 3.11 or later | `accepted` | 2026-12-22 |
