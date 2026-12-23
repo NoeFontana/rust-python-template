@@ -12,7 +12,7 @@ Cargo.toml                       workspace root: shared metadata, lints, deps
 pyproject.toml                   maturin build backend + uv dev deps
 rust-toolchain.toml              stable channel, pinned
 justfile                         single task surface
-mkdocs.yml                       documentation site
+zensical.toml                    documentation site
 deny.toml                        cargo-deny configuration
 crates/
 ├── rust-python-template-core/   pure-Rust core; #![forbid(unsafe_code)]
@@ -127,7 +127,7 @@ Three rules that CI enforces:
 ```sh
 just docs         # serve locally with auto-reload
 just docs-test    # run every fenced block and wrapper doctest
-just docs-build   # mkdocs build --strict
+just docs-build   # zensical build --strict
 ```
 
 `just docs-test` imports the Python wrapper, which re-exports from the compiled

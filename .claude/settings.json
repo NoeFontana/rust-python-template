@@ -37,7 +37,7 @@
       "Bash(uv run ruff:*)",
       "Bash(uv run basedpyright:*)",
       "Bash(uv run codespell:*)",
-      "Bash(uv run mkdocs:*)",
+      "Bash(uv run zensical:*)",
       "Bash(uv run python tools/docs/gen_adr_index.py)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
