@@ -14,3 +14,4 @@ records themselves are not published here; this index lists them.
 | 0004 | Require Python 3.11 or later | `accepted` | 2026-12-22 |
 | 0005 | Separate agent and human build profiles | `accepted` | 2026-12-22 |
 | 0006 | Build the documentation with Zensical | `accepted` | 2026-12-22 |
+| 0007 | Require the latest stable Rust | `accepted` | 2026-12-22 |

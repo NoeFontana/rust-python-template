@@ -7,10 +7,9 @@ default-members = ["crates/rust-python-template-core"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/NoeFontana/rust-python-template"
-homepage = "https://github.com/NoeFontana/rust-python-template"
 authors = ["Noé Fontana <noe.fontana.pro@gmail.com>"]
 keywords = []
 categories = []
@@ -37,7 +36,6 @@ unused_must_use = "deny"
 
 [workspace.dependencies]
 rust-python-template-core = { path = "crates/rust-python-template-core" }
-thiserror = "2"
 pyo3 = { version = "0.30", default-features = false, features = ["macros", "abi3-py311"] }
 
 [profile.release]
