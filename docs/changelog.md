@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Require Python 3.11 or later; wheels are built as `abi3-py311` (ADR-0004).
 - The `dev` profile has full debuginfo again; a new `agent` profile, selected with
-  `BUILD_PROFILE=agent`, keeps the faster settings.
+  `BUILD_PROFILE=agent`, keeps the faster settings (ADR-0005).
 - Bare `cargo test` covers only the `-core` crate.
 - Passing tests print nothing in nextest and little in pytest.
 - Type checking uses basedpyright in strict mode for the package, tests and tools.

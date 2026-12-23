@@ -1,6 +1,6 @@
-# ADR-NNNN: Separate agent and human build profiles
+# ADR-0005: Separate agent and human build profiles
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-22
 - **Deciders:** @NoeFontana
 - **Consulted:** —
