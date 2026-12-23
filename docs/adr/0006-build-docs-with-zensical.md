@@ -1,6 +1,6 @@
-# ADR-NNNN: Build the documentation with Zensical
+# ADR-0006: Build the documentation with Zensical
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-22
 - **Deciders:** @NoeFontana
 - **Consulted:** —
