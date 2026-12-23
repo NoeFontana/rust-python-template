@@ -38,7 +38,7 @@ test = [
     "pytest>=9.1.1",
     "pytest-markdown-docs>=0.9.2",
     "ruff>=0.16.0",
-    "pyright>=1.1.411",
+    "basedpyright>=1.40.2",
     "pre-commit>=4.6.1",
     "codespell>=2.4.0",
 ]
@@ -106,6 +106,9 @@ select = [
     "PT",  # flake8-pytest-style
     "PYI", # flake8-pyi
     "RUF", # Ruff-specific rules
+    "T10", # flake8-debugger — mirrors clippy::dbg_macro
+    "T20", # flake8-print — mirrors clippy::print_stdout
+    "PGH", # pygrep-hooks — no blanket `type: ignore` or `noqa`
 ]
 
 [tool.ruff.lint.pydocstyle]
@@ -121,21 +124,24 @@ line-ending = "auto"
 "tests/**/*" = ["S101", "D"]
 # Type stubs carry signatures, not prose; the docstrings live on the wrapper.
 "*.pyi" = ["D"]
+# Command-line scripts report through stdout.
+"tools/**/*" = ["T20"]
 
-[tool.pyright]
-include = ["python", "tests/python"]
+[tool.basedpyright]
+include = ["python", "tests/python", "tools"]
 exclude = ["**/__pycache__", ".venv", "build", "dist", "target"]
 extraPaths = ["python"]
 pythonVersion = "3.11"
-typeCheckingMode = "standard"
-strict = ["python/rust_python_template"]
-reportMissingImports = "error"
+typeCheckingMode = "strict"
 reportMissingTypeStubs = false
 reportUnnecessaryTypeIgnoreComment = "warning"
 
 [tool.pytest.ini_options]
 minversion = "9.0"
-addopts = ["-ra", "--strict-markers", "--strict-config"]
+# Quiet on success, full detail on failure.
+addopts = ["-q", "--tb=short", "-rfE"]
+strict = true
+filterwarnings = ["error"]
 testpaths = ["tests/python"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]

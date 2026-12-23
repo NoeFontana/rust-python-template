@@ -1,4 +1,7 @@
 {
+  "env": {
+    "BUILD_PROFILE": "agent"
+  },
   "permissions": {
     "allow": [
       "Bash(just --list)",
@@ -32,7 +35,7 @@
       "Bash(cargo deny check:*)",
       "Bash(uv run pytest:*)",
       "Bash(uv run ruff:*)",
-      "Bash(uv run pyright:*)",
+      "Bash(uv run basedpyright:*)",
       "Bash(uv run codespell:*)",
       "Bash(uv run mkdocs:*)",
       "Bash(uv run python tools/docs/gen_adr_index.py)",
@@ -83,7 +86,7 @@
           {
             "type": "command",
             "timeout": 120,
-            "command": "in=$(cat); [ \"$(echo \"$in\" | jq -r '.stop_hook_active // false')\" = true ] && exit 0; git status --porcelain | grep -qE '\\.rs$|Cargo\\.toml$' || exit 0; cargo check --workspace --all-targets --message-format=short 1>&2 || exit 2"
+            "command": "in=$(cat); [ \"$(echo \"$in\" | jq -r '.stop_hook_active // false')\" = true ] && exit 0; git status --porcelain | grep -qE '\\.rs$|Cargo\\.toml$' || exit 0; cargo check --profile agent --workspace --all-targets --message-format=short 1>&2 || exit 2"
           }
         ]
       }

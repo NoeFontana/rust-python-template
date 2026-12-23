@@ -171,6 +171,7 @@ cat <<EOF
 Done. Next steps:
   1. Review the diff: git log -1 --stat
   2. Run the test suite: just bootstrap && just check
-  3. Push to your remote: git remote add origin git@github.com:${github_owner}/${project_name}.git && git push -u origin main
+  3. Fill in "Coordinate and math conventions" in AGENTS.md
+  4. Push to your remote: git remote add origin git@github.com:${github_owner}/${project_name}.git && git push -u origin main
 
 EOF

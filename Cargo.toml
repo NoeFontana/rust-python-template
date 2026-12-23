@@ -1,9 +1,8 @@
 [workspace]
 resolver = "3"
-members = [
-    "crates/rust-python-template-core",
-    "crates/rust-python-template-ffi",
-]
+members = ["crates/*"]
+# Bare `cargo test` / `cargo nextest run` stay pure Rust: no pyo3, no libpython.
+default-members = ["crates/rust-python-template-core"]
 
 [workspace.package]
 version = "0.1.0"
@@ -20,9 +19,10 @@ categories = []
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
-todo = "deny"
+todo = "warn" # visible while drafting; `just lint` (-D warnings) still rejects it
 unimplemented = "deny"
 dbg_macro = "deny"
+float_cmp = "deny"
 undocumented_unsafe_blocks = "deny"
 print_stdout = "warn"
 print_stderr = "warn"
@@ -30,6 +30,7 @@ needless_pass_by_value = "warn"
 redundant_clone = "warn"
 
 [workspace.lints.rust]
+unsafe_code = "warn"
 missing_docs = "warn"
 unreachable_pub = "warn"
 unused_must_use = "deny"
@@ -44,9 +45,9 @@ lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
 
+# The human profile: full debuginfo, so lldb/gdb can inspect local variables.
 [profile.dev]
 opt-level = 0
-debug = "line-tables-only"
 split-debuginfo = "unpacked"
 
 [profile.dev.package."*"]
@@ -56,8 +57,13 @@ debug = false
 [profile.dev.build-override]
 opt-level = 0
 
-[profile.test]
+# The agent profile: selected by BUILD_PROFILE=agent (see justfile). Builds into
+# target/agent, so it never contends with a human's or rust-analyzer's dev build.
+[profile.agent]
 inherits = "dev"
+opt-level = 1
+debug = "line-tables-only"
+incremental = false
 
 [profile.pyext]
 inherits = "release"

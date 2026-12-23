@@ -17,7 +17,7 @@ just bootstrap      # uv sync + maturin develop --release
 ```sh
 just check          # lint + test + docs-test: the full gate
 just test           # cargo nextest + pytest
-just lint           # fmt + clippy + ruff + pyright
+just lint           # fmt + clippy + ruff + basedpyright
 just docs           # serve the documentation site locally
 just build          # release wheel to target/wheels/
 just audit          # cargo-deny
