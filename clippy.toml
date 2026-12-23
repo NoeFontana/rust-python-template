@@ -1,0 +1,5 @@
+# These cover `#[test]` functions and `#[cfg(test)]` modules only. Integration
+# tests under tests/rust/ also need the file-level `#![allow]` in tests/rust/add.rs.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true

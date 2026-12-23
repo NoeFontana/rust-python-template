@@ -1,5 +1,8 @@
 //! Integration test: verifies the public `add` API of `rust-python-template-core`.
 
+// clippy.toml exempts `#[test]` functions but not the helpers beside them.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
 use rust_python_template_core::add;
 
 #[test]

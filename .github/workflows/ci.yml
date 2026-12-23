@@ -126,8 +126,8 @@ jobs:
         run: uv run --no-sync ruff check .
       - name: ruff format --check
         run: uv run --no-sync ruff format --check .
-      - name: pyright
-        run: uv run --no-sync pyright
+      - name: basedpyright
+        run: uv run --no-sync basedpyright
 
   test-py:
     name: test-py
@@ -154,9 +154,9 @@ jobs:
         run: uv pip install --python "${{ matrix.python-version }}" dist/*.whl
       - name: pytest
         run: uv run --no-sync --python "${{ matrix.python-version }}" pytest tests/python -m "not slow"
-      - name: pyright --verifytypes
+      - name: basedpyright --verifytypes
         if: matrix.python-version == '3.14'
-        run: uv run --no-sync --python "${{ matrix.python-version }}" pyright --verifytypes rust_python_template --ignoreexternal
+        run: uv run --no-sync --python "${{ matrix.python-version }}" basedpyright --verifytypes rust_python_template --ignoreexternal
 
   spelling:
     name: spelling

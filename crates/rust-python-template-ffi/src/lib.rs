@@ -8,8 +8,9 @@
 //!
 //! Audited unsafe is permitted in this crate when required for FFI interop
 //! (for example, DLPack tensor exchange). The current implementation contains
-//! no unsafe blocks. Any future unsafe block must carry a `// SAFETY:` comment
-//! that explains the invariants it relies on.
+//! no unsafe blocks. Any future unsafe block needs
+//! `#[expect(unsafe_code, reason = "...")]` and a `// SAFETY:` comment that
+//! explains the invariants it relies on.
 
 use pyo3::prelude::*;
 use rust_python_template_core as core;

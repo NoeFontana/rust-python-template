@@ -3,6 +3,9 @@
 set shell := ["bash", "-cu"]
 set dotenv-load
 
+# Cargo profile for lint and test recipes. Agents set BUILD_PROFILE=agent.
+profile := env("BUILD_PROFILE", "dev")
+
 default:
     @just --list
 
@@ -26,16 +29,22 @@ test: test-rust test-py
 test-rust:
     #!/usr/bin/env bash
     set -euo pipefail
-    profile_args=()
+    scope=(--workspace --exclude rust-python-template-ffi)
+    nextest_args=()
     if [[ "${CI:-}" == "true" ]]; then
-        profile_args=(--profile ci)
+        nextest_args=(--profile ci)
     fi
-    cargo nextest run "${profile_args[@]}" --workspace --exclude rust-python-template-ffi
-    cargo test --doc --workspace --exclude rust-python-template-ffi
+    if [[ "${CI:-}" == "true" ]] || command -v cargo-nextest >/dev/null; then
+        cargo nextest run "${nextest_args[@]}" --cargo-profile {{ profile }} "${scope[@]}"
+    else
+        echo "note: cargo-nextest not found; falling back to cargo test" >&2
+        cargo test --quiet --profile {{ profile }} --all-targets "${scope[@]}"
+    fi
+    cargo test --quiet --doc --profile {{ profile }} "${scope[@]}"
 
 test-py:
     uv run pytest -m "not slow"
-    uv run pyright --verifytypes rust_python_template --ignoreexternal
+    uv run basedpyright --verifytypes rust_python_template --ignoreexternal
 
 # Run the full Python suite including slow-marked tests.
 test-py-all:
@@ -46,12 +55,12 @@ lint: lint-rust lint-py
 
 lint-rust:
     cargo fmt --all -- --check
-    cargo clippy --workspace --all-targets -- -D warnings
+    cargo clippy --profile {{ profile }} --workspace --all-targets -- -D warnings
 
 lint-py:
     uv run ruff check .
     uv run ruff format --check .
-    uv run pyright
+    uv run basedpyright
 
 # Check spelling. Configured by [tool.codespell] in pyproject.toml.
 spell:

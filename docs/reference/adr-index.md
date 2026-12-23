@@ -12,3 +12,4 @@ records themselves are not published here; this index lists them.
 | 0002 | Adopt the MADR format and the shared `docs/adr/` path | `accepted` | 2026-08-02 |
 | 0003 | Documentation framework — Diátaxis on `mkdocs-material`, code-tested, gated in CI | `accepted` | 2026-08-02 |
 | 0004 | Require Python 3.11 or later | `accepted` | 2026-12-22 |
+| 0005 | Separate agent and human build profiles | `accepted` | 2026-12-22 |

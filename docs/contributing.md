@@ -36,7 +36,8 @@ of `-ffi`.
 - Rust (stable, pinned by `rust-toolchain.toml`) via `rustup`.
 - [`uv`](https://docs.astral.sh/uv/) for Python + venv.
 - [`just`](https://github.com/casey/just) for the task surface.
-- `cargo-nextest` (`cargo install cargo-nextest --locked`).
+- `cargo-nextest` (`cargo install cargo-nextest --locked`). Without it,
+  `just test-rust` falls back to `cargo test`.
 - `cargo-deny` (`cargo install cargo-deny --locked`).
 
 ## Quickstart
@@ -55,6 +56,14 @@ same recipes, so a green `just check` locally means a green CI.
 Day-to-day iteration: `just develop` (debug build of the FFI extension) is
 faster than rebuilding in release mode. Re-run `just develop` after any
 Rust change.
+
+### Build profiles
+
+`just lint` and `just test` build with the Cargo profile named by `BUILD_PROFILE`:
+
+- `dev` (default) has full debuginfo, so lldb and gdb show local variables.
+- `agent` is for coding agents: light optimization, line tables only, and its own
+  directory, `target/agent`.
 
 ## Decision records
 
