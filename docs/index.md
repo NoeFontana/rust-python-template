@@ -22,7 +22,7 @@ This block runs as a test on every commit, along with every other fenced
 
 ## Post-Setup
 
-The documentation is published with [`mike`](https://github.com/jimporter/mike),
+The documentation is published with [`mike`](https://github.com/squidfunk/mike),
 which commits the built site to a `gh-pages` branch. Configure your repository
 to serve from that branch — **the deploy will silently publish nothing until
 you do**:

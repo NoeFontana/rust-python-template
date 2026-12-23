@@ -104,11 +104,12 @@ msrv:
 
 # Serve the documentation locally with auto-reload.
 docs:
-    uv run mkdocs serve
+    uv run zensical serve
 
 # Build the documentation site into site/.
 docs-build:
-    uv run mkdocs build --strict
+    uv run python tools/docs/check_nav.py
+    uv run zensical build --strict --clean
 
 # Regenerate the generated documentation pages.
 docs-index:

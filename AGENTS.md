@@ -33,7 +33,7 @@ and confirm `git diff --exit-code -- docs/reference/` is clean.
 - **Python.** Strict basedpyright. Keep `_core.pyi` in step with `-ffi`, without docstrings.
 - **Docs (ADR-0003).** Diátaxis quadrants only. Every fenced `python` block in `docs/` runs
   as a test. Never hand-edit `docs/reference/adr-index.md`, and never mirror rustdoc into
-  mkdocs. Update doc comments in the same commit as the public symbol.
+  the docs site. Update doc comments in the same commit as the public symbol.
 - **Out of scope** without an ADR: everything in `docs/engineering/opt-in-extensions.md`.
 
 ## Coordinate and math conventions

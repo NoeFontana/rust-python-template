@@ -33,7 +33,7 @@ crates/<name>-core/    pure Rust, #![forbid(unsafe_code)], source of truth
 crates/<name>-ffi/     PyO3 bindings, publish = false, conversion only
 python/<name>/         Python wrapper + .pyi stubs
 tests/{rust,python}/   integration tests at each boundary
-docs/                  Diátaxis documentation site (mkdocs-material)
+docs/                  Diátaxis documentation site (Zensical)
 docs/adr/              architecture decision records (MADR, unpublished)
 ```
 
@@ -43,7 +43,7 @@ Two public API surfaces, two references: the Python wrapper is documented on
 the docs site, and the `-core` crate by rustdoc on [docs.rs](https://docs.rs/).
 See ADR-0003.
 
-The site is published with [`mike`](https://github.com/jimporter/mike), which
+The site is published with [`mike`](https://github.com/squidfunk/mike), which
 commits to a `gh-pages` branch. After the first deploy creates that branch, set
 **Settings → Pages** → **Deploy from a branch** → **`gh-pages`** → **`/`**
 (not "GitHub Actions"), and **Settings → Actions → General → Workflow

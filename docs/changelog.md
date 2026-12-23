@@ -9,8 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Documentation site: Diátaxis information architecture on mkdocs-material,
-  with a generated Python API reference and decision-record index (ADR-0003).
+- Documentation site: Diátaxis information architecture built with Zensical,
+  with a generated Python API reference and decision-record index (ADR-0003,
+  ADR-0006).
 - Code-example gate: every fenced `python` block in `docs/` and every wrapper
   docstring example runs in CI.
 
