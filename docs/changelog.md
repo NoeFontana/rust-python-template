@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Require Python 3.11 or later; wheels are built as `abi3-py311` (ADR-0004).
+- Require Rust 1.100 or later to build from source (ADR-0007).
 - The `dev` profile has full debuginfo again; a new `agent` profile, selected with
   `BUILD_PROFILE=agent`, keeps the faster settings (ADR-0005).
 - Bare `cargo test` covers only the `-core` crate.
